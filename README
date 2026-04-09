@@ -1,0 +1,236 @@
+# 🏭 Belt Damage Detection using Autoencoder
+
+## 📌 Overview
+
+This project detects **anomalies (damage)** in industrial conveyor belt images using an **unsupervised deep learning approach**.
+
+The system is designed to work without extensive manual labeling and identifies defects based on **reconstruction error**.
+
+---
+
+## ⚙️ Pipeline
+
+The overall pipeline consists of:
+
+1. **ROI Extraction (YOLO)**
+
+   * Detects belt region from full image (used during preprocessing)
+
+2. **Autoencoder (Anomaly Detection)**
+
+   * Trained on belt images
+   * Learns normal patterns
+   * Detects anomalies using reconstruction error
+
+3. **Post-processing**
+
+   * Error map generation
+   * Thresholding
+   * Morphological filtering
+   * Bounding box extraction
+
+---
+
+## 🧠 Models
+
+| Model                 | Description                                |
+| --------------------- | ------------------------------------------ |
+| RGB Autoencoder       | Uses color images (sensitive to lighting)  |
+| Grayscale Autoencoder | Uses grayscale images (robust to lighting) |
+| Hybrid Model          | Combines RGB + grayscale                   |
+
+---
+
+## 📊 Results
+
+| Model     | mF1 Score                                                  |
+| --------- | ---------------------------------------------------------- |
+| RGB       | 0.28                                                       |
+| Grayscale | **0.54 (Best)**                                            |
+| Hybrid    | Not reliable (inflated due to pseudo ground truth overlap) |
+
+### 🔍 Key Insight
+
+Grayscale model performs better as it focuses on **structural defects** rather than color variations caused by lighting.
+
+---
+
+## 📂 Dataset
+
+Dataset is not included due to size constraints.
+
+To run the pipeline, place images in:
+
+```text
+dataset/belt_crops/
+```
+
+The model expects **cropped belt regions** as input.
+
+---
+
+## 📁 Project Structure
+
+```text
+belt-damage-project/
+│
+├── src/
+│   ├── pipeline.py
+│   ├── detect_anomaly.py
+│   ├── detect_anomaly_gray.py
+│   ├── detect_anomaly_hybrid.py
+│   ├── train_autoencoder.py
+│   ├── train_autoencoder_gray.py
+│
+├── models/
+│   ├── autoencoder.pth
+│   ├── autoencoder_gray.pth
+│
+├── outputs/
+│   ├── gray/
+│   ├── rgb/
+│   ├── hybrid/
+│
+├── requirements.txt
+├── Dockerfile
+└── README.md
+```
+
+---
+
+## ⚡ Quick Start
+
+Run inference directly:
+
+```bash
+python src/pipeline.py --image_dir dataset/belt_crops/val --output_dir outputs --mode gray
+```
+
+---
+
+## 🚀 Installation
+
+### Local Setup
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## 🏋️ Training
+
+Train RGB model:
+
+```bash
+python src/train_autoencoder.py
+```
+
+Train grayscale model:
+
+```bash
+python src/train_autoencoder_gray.py
+```
+
+---
+
+## 🔍 Inference (Pipeline)
+
+```bash
+python src/pipeline.py --image_dir dataset/belt_crops/val --output_dir outputs --mode gray
+```
+
+### Available Modes
+
+| Mode   | Description                      |
+| ------ | -------------------------------- |
+| gray   | ✅ Recommended (best performance) |
+| rgb    | Color-based detection            |
+| hybrid | Combined model                   |
+
+---
+
+## 📦 Output Format
+
+For each image:
+
+* Annotated image with bounding boxes
+* JSON file with detections
+
+### Example JSON:
+
+```json
+{
+  "boxes": [[x1, y1, x2, y2]]
+}
+```
+
+---
+
+## 📊 Evaluation Metric
+
+Model performance is evaluated using:
+
+### **mF1@0.5–0.95**
+
+* IoU thresholds from 0.50 to 0.95
+* Greedy matching between predicted and ground-truth boxes
+* F1 score computed at each threshold
+* Final score = average F1 across all thresholds
+
+---
+
+## 🐳 Docker Usage
+
+### Build Image
+
+```bash
+docker build -t belt-damage .
+```
+
+### Run Pipeline
+
+#### PowerShell:
+
+```bash
+docker run -v ${PWD}:/app belt-damage python src/pipeline.py --image_dir dataset/belt_crops/val --output_dir outputs --mode gray
+```
+
+#### CMD:
+
+```bash
+docker run -v %cd%:/app belt-damage python src/pipeline.py --image_dir dataset/belt_crops/val --output_dir outputs --mode gray
+```
+
+---
+
+## 💡 Key Features
+
+* Unsupervised anomaly detection (no labeled defects required)
+* Robust to lighting variations (grayscale model)
+* Modular and extensible pipeline
+* Dockerized for reproducibility
+* Lightweight and easy to run
+
+---
+
+## ⚠️ Limitations
+
+* RGB model is sensitive to illumination changes
+* Hybrid model evaluation is not reliable due to pseudo ground truth
+* Performance depends on quality of ROI extraction
+
+---
+
+## 🚀 Future Improvements
+
+* Use PatchCore or advanced anomaly detection methods
+* Improve thresholding with adaptive techniques
+* Extend to video-based detection
+* Use properly labeled ground truth for evaluation
+
+---
+
+## 👨‍💻 Author
+
+**Vansh Goel**
